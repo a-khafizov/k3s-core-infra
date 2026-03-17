@@ -1,0 +1,189 @@
+repositories:
+  - name: bitnami
+    url: https://charts.bitnami.com/bitnami
+  - name: prometheus-community
+    url: https://prometheus-community.github.io/helm-charts
+  - name: grafana
+    url: https://grafana.github.io/helm-charts
+  - name: ingress-nginx
+    url: https://kubernetes.github.io/ingress-nginx
+  - name: kafka-ui
+    url: https://provectus.github.io/kafka-ui-chart
+
+releases:
+  # Ingress controller для доступа к сервисам
+  - name: ingress-nginx
+    namespace: ingress-nginx
+    chart: ingress-nginx/ingress-nginx
+    version: 4.10.0
+    values:
+      - controller:
+          service:
+            type: NodePort
+            nodePorts:
+              http: 30080
+              https: 30443
+          replicaCount: 1
+
+  # PostgreSQL
+  - name: postgresql
+    namespace: default
+    chart: bitnami/postgresql
+    version: 15.5.0
+    values:
+      - auth:
+          postgresPassword: "postgres"
+          database: "appdb"
+        primary:
+          persistence:
+            enabled: true
+            storageClass: "local-path"
+            size: 8Gi
+
+  # Redis
+  - name: redis
+    namespace: default
+    chart: bitnami/redis
+    version: 19.2.0
+    values:
+      - auth:
+          enabled: false
+        master:
+          persistence:
+            enabled: true
+            storageClass: "local-path"
+            size: 4Gi
+
+  # Kafka
+  - name: kafka
+    namespace: default
+    chart: bitnami/kafka
+    version: 26.2.0
+    values:
+      - persistence:
+          enabled: true
+          storageClass: "local-path"
+          size: 10Gi
+        zookeeper:
+          persistence:
+            enabled: true
+            storageClass: "local-path"
+            size: 4Gi
+
+  # Kafka UI
+  - name: kafka-ui
+    namespace: default
+    chart: kafka-ui/kafka-ui
+    version: 0.7.2
+    values:
+      - envs:
+          config:
+            KAFKA_CLUSTERS_0_NAME: "local"
+            KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: "kafka-0.kafka-headless.default.svc.cluster.local:9092"
+        ingress:
+          enabled: true
+          className: "nginx"
+          hosts:
+            - host: kafka-ui.local
+              paths:
+                - path: /
+                  pathType: Prefix
+
+  # Prometheus
+  - name: prometheus
+    namespace: monitoring
+    chart: prometheus-community/prometheus
+    version: 27.2.0
+    values:
+      - alertmanager:
+          enabled: false
+        server:
+          persistence:
+            enabled: true
+            storageClass: "local-path"
+            size: 8Gi
+
+  # Loki
+  - name: loki
+    namespace: monitoring
+    chart: grafana/loki
+    version: 5.46.0
+    values:
+      - loki:
+          commonConfig:
+            replication_factor: 1
+          storage:
+            type: 'filesystem'
+          auth_enabled: false
+        singleBinary:
+          replicas: 1
+          persistence:
+            enabled: true
+            storageClass: "local-path"
+            size: 10Gi
+
+  # Grafana
+  - name: grafana
+    namespace: monitoring
+    chart: grafana/grafana
+    version: 8.2.0
+    values:
+      - persistence:
+          enabled: true
+          storageClass: "local-path"
+          size: 4Gi
+        adminPassword: "admin"
+        datasources:
+          datasources.yaml:
+            apiVersion: 1
+            datasources:
+              - name: Prometheus
+                type: prometheus
+                url: http://prometheus-server.monitoring.svc.cluster.local
+                access: proxy
+                isDefault: true
+              - name: Loki
+                type: loki
+                url: http://loki-gateway.monitoring.svc.cluster.local
+
+  # Grafana Alloy (агент)
+  - name: grafana-alloy
+    namespace: monitoring
+    chart: grafana/alloy
+    version: 1.0.0
+    values:
+      - configMap:
+          create: true
+          content: |
+            logging {
+              level = "info"
+            }
+            prometheus.scrape "default" {
+              targets = [
+                {"__address__" = "prometheus-server.monitoring.svc.cluster.local:80"},
+              ]
+              forward_to = [prometheus.remote_write.default.receiver]
+            }
+            prometheus.remote_write "default" {
+              endpoint {
+                url = "http://prometheus-server.monitoring.svc.cluster.local/api/v1/write"
+              }
+            }
+
+  # MinIO
+  - name: minio
+    namespace: default
+    chart: bitnami/minio
+    version: 14.2.0
+    values:
+      - auth:
+          rootUser: "minioadmin"
+          rootPassword: "minioadmin"
+        mode: standalone
+        persistence:
+          enabled: true
+          storageClass: "local-path"
+          size: 20Gi
+        service:
+          type: NodePort
+          nodePort: 30090
