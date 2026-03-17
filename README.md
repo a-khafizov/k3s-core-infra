@@ -20,8 +20,24 @@
 ## Требования
 
 - Установленный k3s (или любой Kubernetes кластер)
+`curl -sfL https://get.k3s.io | sh -`
+`sudo cat /etc/rancher/k3s/k3s.yaml > ~/.kube/config`
+
 - Установленный helm (v3)
+`curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3`
+`chmod 700 get_helm.sh`
+`./get_helm.sh`
+
 - Установленный helmfile (опционально, для удобства)
+`curl -fsSL https://github.com/helmfile/helmfile/releases/latest/download/helmfile_linux_amd64 -o helmfile`
+`chmod +x helmfile`
+`sudo mv helmfile /usr/local/bin/`
+
+- Проверка
+
+`k3s --version`          # или kubectl version
+`helm version`
+`helmfile --version`     # если устанавливали
 
 ## Установка
 
