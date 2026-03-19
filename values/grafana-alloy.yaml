@@ -1,0 +1,3 @@
+configMap:
+  create: true
+  # content будет подставлен из файла конфигурации

@@ -1,0 +1,8 @@
+controller:
+  persistence:
+    enabled: true
+    storageClass: local-path
+    size: 10Gi
+image:
+  repository: bitnamilegacy/kafka
+  tag: 4.0.0-debian-12-r10

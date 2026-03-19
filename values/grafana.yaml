@@ -1,0 +1,28 @@
+persistence:
+  enabled: true
+  storageClass: local-path
+  size: 4Gi
+
+adminPassword: admin
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-server.monitoring.svc.cluster.local
+        access: proxy
+        isDefault: true
+      - name: Loki
+        type: loki
+        url: http://loki-gateway.monitoring.svc.cluster.local
+
+ingress:
+  enabled: true
+  className: traefik
+  hosts:
+    - grafana.local
+  paths:
+    - /
+  pathType: Prefix

@@ -1,0 +1,16 @@
+logging {
+  level = "info"
+}
+
+prometheus.scrape "default" {
+  targets = [
+    {"__address__" = "prometheus-server.monitoring.svc.cluster.local:80"},
+  ]
+  forward_to = [prometheus.remote_write.default.receiver]
+}
+
+prometheus.remote_write "default" {
+  endpoint {
+    url = "http://prometheus-server.monitoring.svc.cluster.local/api/v1/write"
+  }
+}

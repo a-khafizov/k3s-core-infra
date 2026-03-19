@@ -6,7 +6,7 @@
 
 Разворачиваются следующие сервисы:
 
-- **ingress-nginx**: Ingress controller для входящего трафика.
+- **Traefik**: Встроенный Ingress controller k3s (заменяет nginx).
 - **postgresql**: База данных PostgreSQL.
 - **redis**: Кэш Redis.
 - **kafka**: Apache Kafka с Zookeeper.
@@ -15,73 +15,47 @@
 - **loki**: Логирование.
 - **grafana**: Дашборды и визуализация.
 - **grafana-alloy**: Агент для сбора метрик и логов.
-- **minio**: Объектное хранилище S3-совместимое.
 
 ## Требования
 
 - Установленный k3s (или любой Kubernetes кластер)
-`curl -sfL https://get.k3s.io | sh -`
-`sudo cat /etc/rancher/k3s/k3s.yaml > ~/.kube/config`
+```
+curl -sfL https://rancher-mirror.rancher.cn/k3s/k3s-install.sh | INSTALL_K3S_MIRROR=cn sh -
+sudo cat /etc/rancher/k3s/k3s.yaml > ~/.kube/config
+```
 
 - Установленный helm (v3)
-`curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3`
-`chmod 700 get_helm.sh`
-`./get_helm.sh`
-
-- Установленный helmfile (опционально, для удобства)
-`curl -fsSL https://github.com/helmfile/helmfile/releases/latest/download/helmfile_linux_amd64 -o helmfile`
-`chmod +x helmfile`
-`sudo mv helmfile /usr/local/bin/`
+```
+curl -fsSL -o get_helm.sh https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3
+chmod 700 get_helm.sh
+./get_helm.sh
+```
 
 - Проверка
-
-`k3s --version`          # или kubectl version
-`helm version`
-`helmfile --version`     # если устанавливали
+```
+k3s --version          # или kubectl version
+helm version
+```
 
 ## Установка
 
-### Использование helmfile (рекомендуется)
+### Использование скрипта развертывания
 
-1. Добавьте репозитории:
+В проекте предоставлен скрипт `scripts/deploy.sh`, который устанавливает все компоненты одной командой.
+
+1. Дайте скрипту права на выполнение и запустите:
    ```bash
-   helm repo add bitnami https://charts.bitnami.com/bitnami
-   helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-   helm repo add grafana https://grafana.github.io/helm-charts
-   helm repo add ingress-nginx https://kubernetes.github.io/ingress-nginx
-   helm repo add kafka-ui https://provectus.github.io/kafka-ui-chart
+   chmod +x scripts/deploy.sh
+   ./scripts/deploy.sh
    ```
 
-2. Установите helmfile: https://github.com/helmfile/helmfile
-
-3. Выполните в текущем каталоге:
-   ```bash
-   helmfile sync
-   ```
-
-### Использование helm напрямую
-
-Можно установить каждый чарт отдельно, используя values из helmfile.yaml (скопируйте соответствующие блоки values из файла).
-Например, для установки PostgreSQL:
-
-```bash
-helm upgrade --install postgresql bitnami/postgresql \
-  --namespace default \
-  --version 15.5.0 \
-  --set auth.postgresPassword=postgres \
-  --set auth.database=appdb \
-  --set primary.persistence.storageClass=local-path \
-  --set primary.persistence.size=8Gi
-```
-
-Аналогично для других компонентов — возьмите соответствующие значения из `helmfile.yaml`.
+Скрипт автоматически добавит необходимые репозитории Helm и последовательно установит все компоненты с предварительно настроенными параметрами (пароли, размеры томов, ingress и т.д.).
 
 ## Конфигурация связей
 
 - **Kafka UI** подключен к Kafka через bootstrap-сервер `kafka-0.kafka-headless.default.svc.cluster.local:9092`.
 - **Grafana** настроена на Prometheus (источник данных `http://prometheus-server.monitoring.svc.cluster.local`) и Loki (`http://loki-gateway.monitoring.svc.cluster.local`).
 - **Grafana Alloy** отправляет метрики в Prometheus.
-- **MinIO** доступен через NodePort (порт 30090 по умолчанию).
 
 ## Persistent Volume
 
@@ -92,12 +66,11 @@ helm upgrade --install postgresql bitnami/postgresql \
 ## Доступ к сервисам
 
 - **Kafka UI**: http://kafka-ui.local (требуется запись в /etc/hosts или DNS) — доступ через Ingress.
-- **Grafana**: http://grafana.local (доступ через Ingress, порт 30080).
-- **MinIO**: http://minio.local:30090 (NodePort, порт 30090).
+- **Grafana**: http://grafana.local (доступ через Ingress, порт 80).
 
-Ingress контроллер (nginx) работает на NodePort:
-  - HTTP: порт 30080
-  - HTTPS: порт 30443
+Ingress контроллер (Traefik) работает на стандартных портах:
+  - HTTP: порт 80
+  - HTTPS: порт 443
 
 Настройте DNS или hosts-файл, чтобы домены указывали на IP ноды кластера.
 
