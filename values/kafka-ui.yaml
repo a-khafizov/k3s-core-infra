@@ -1,12 +1,10 @@
 envs:
   config:
     KAFKA_CLUSTERS_0_NAME: local
-    KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-0.kafka-headless.default.svc.cluster.local:9092
-ingress:
-  enabled: true
-  className: traefik
-  hosts:
-    - host: kafka-ui.local
-      paths:
-        - path: /
-          pathType: Prefix
+    KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-controller-0.kafka-controller-headless.default.svc.cluster.local:9092
+    KAFKA_CLUSTERS_0_PROPERTIES_SECURITY_PROTOCOL: SASL_PLAINTEXT
+    KAFKA_CLUSTERS_0_PROPERTIES_SASL_MECHANISM: PLAIN
+    KAFKA_CLUSTERS_0_PROPERTIES_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="user1" password="password";'
+service:
+  type: NodePort
+  nodePort: 30080

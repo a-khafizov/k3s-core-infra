@@ -1,47 +1,48 @@
 #!/bin/bash
 set -e
 
-helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
-helm repo add grafana https://grafana.github.io/helm-charts
-helm repo add kafka-ui https://ui.charts.kafbat.io/
-helm repo update
-
-kubectl create namespace monitoring --dry-run=client -o yaml | kubectl apply -f -
-
-helm upgrade --install postgresql ./charts/postgresql-18.5.8.tgz \
+helm upgrade --install postgresql ./charts/StatefulSets/postgresql-18.5.8/postgresql \
   --namespace default \
   -f values/postgresql.yaml
 
-helm upgrade --install redis ./charts/redis-25.3.5.tgz \
+helm upgrade --install redis ./charts/StatefulSets/redis-25.3.5/redis \
   --namespace default \
   -f values/redis.yaml
 
-helm upgrade --install kafka ./charts/kafka-32.4.3.tgz \
+helm upgrade --install kafka ./charts/StatefulSets/kafka-32.4.3/kafka \
   --namespace default \
   -f values/kafka.yaml
 
-helm upgrade --install kafka-ui kafka-ui/kafka-ui \
+helm upgrade --install kafka-ui ./charts/Deployments/kafka-ui-0.7.2/kafka-ui \
   --namespace default \
   --version 0.7.2 \
   -f values/kafka-ui.yaml
 
-helm upgrade --install prometheus prometheus-community/prometheus \
-  --namespace monitoring \
-  --version 27.2.0 \
+helm upgrade --install prometheus ./charts/StatefulSets/prometheus-28.14.1/prometheus \
+  --namespace default \
+  --version 28.14.1 \
   -f values/prometheus.yaml
 
-helm upgrade --install loki grafana/loki \
-  --namespace monitoring \
+helm upgrade --install loki ./charts/StatefulSets/loki-5.46.0/loki \
+  --namespace default \
   --version 5.46.0 \
   -f values/loki.yaml
 
-helm upgrade --install grafana grafana/grafana \
-  --namespace monitoring \
+helm upgrade --install grafana ./charts/StatefulSets/grafana-8.2.0/grafana \
+  --namespace default \
   --version 8.2.0 \
   -f values/grafana.yaml
 
-helm upgrade --install grafana-alloy grafana/alloy \
-  --namespace monitoring \
-  --version 1.0.0 \
-  --set configMap.create=true \
-  --set-file configMap.content=config/grafana-alloy/config.alloy
+helm upgrade --install kafka-exporter ./charts/Exporters/prometheus-kafka-exporter \
+  --namespace default \
+  -f values/kafka-exporter.yaml 
+
+helm upgrade --install postgres-exporter ./charts/Exporters/prometheus-postgres-exporter \
+  --namespace default \
+  -f values/postgres-exporter.yaml 
+
+helm upgrade --install redis-exporter ./charts/Exporters/prometheus-redis-exporter \
+  --namespace default \
+  -f values/redis-exporter.yaml 
+
+# helm uninstall postgresql redis kafka kafka-ui prometheus loki grafana kafka-exporter postgres-exporter redis-exporter

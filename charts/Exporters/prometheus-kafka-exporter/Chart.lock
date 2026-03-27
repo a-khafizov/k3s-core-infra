@@ -1,0 +1,6 @@
+dependencies:
+- name: kafka
+  repository: file://../../StatefulSets/kafka-32.4.3/kafka
+  version: 32.4.3
+digest: sha256:93e34ce599f0f08d3b01e3274858f11e847e11f0cf1f1ddc676cc0907c892ea7
+generated: "2026-03-27T11:33:53.138700871+03:00"

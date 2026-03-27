@@ -5,3 +5,6 @@ master:
     enabled: true
     storageClass: local-path
     size: 4Gi
+  service:
+    type: NodePort
+    nodePort: 30379

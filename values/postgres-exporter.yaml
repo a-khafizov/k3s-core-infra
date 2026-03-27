@@ -1,0 +1,16 @@
+config:
+  datasource:
+    host: postgresql.default.svc.cluster.local
+    user: postgres
+    password: postgres
+    port: '5432'
+    database: appdb
+  postgresExporter: |
+    auth_modules:
+      first:
+        type: userpass
+        userpass:
+          username: postgres
+          password: postgres
+        options:
+          sslmode: disable

@@ -3,6 +3,26 @@ controller:
     enabled: true
     storageClass: local-path
     size: 10Gi
+  automountServiceAccountToken: true
 image:
   repository: bitnamilegacy/kafka
   tag: 4.0.0-debian-12-r10
+sasl:
+  client:
+    users:
+      - user1
+    passwords: "password"
+externalAccess:
+  enabled: true
+  controller:
+    service:
+      type: NodePort
+      nodePorts:
+        - 31092
+        - 31093
+        - 31094
+      useHostIPs: true
+broker:
+  automountServiceAccountToken: true
+rbac:
+  create: false

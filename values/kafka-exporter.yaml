@@ -1,0 +1,10 @@
+kafkaServer:
+  - kafka.default.svc.cluster.local:9092
+sasl:
+  enabled: true
+  handshake: true
+  scram:
+    enabled: true
+    mechanism: plain
+    username: user1
+    password: password
