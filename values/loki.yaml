@@ -1,9 +1,13 @@
+deploymentMode: SingleBinary
+
 loki:
+  useTestSchema: true
   commonConfig:
     replication_factor: 1
   storage:
     type: filesystem
   auth_enabled: false
+
 singleBinary:
   replicas: 1
   persistence:
@@ -13,3 +17,25 @@ singleBinary:
   service:
     type: NodePort
     nodePort: 31000
+
+gateway:
+  enabled: false
+
+resultsCache:
+  enabled: false
+
+chunksCache:
+  enabled: false
+
+lokiCanary:
+  enabled: false
+
+test:
+  enabled: false
+
+write:
+  replicas: 0
+read:
+  replicas: 0
+backend:
+  replicas: 0

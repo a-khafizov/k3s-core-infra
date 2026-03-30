@@ -1,0 +1,35 @@
+global:
+  defaultFips: off
+
+architecture: standalone
+
+replicaCount: 1
+
+auth:
+  enabled: true
+  rootUser: root
+  rootPassword: "root"
+  
+  usernames:
+    - testuser
+  databases:
+    - edidb
+  passwords:
+    - testpass
+
+# Предустановленный размер ресурсов (nano, micro, small, medium, large, xlarge, 2xlarge)
+resourcesPreset: "micro"
+
+persistence:
+  enabled: true
+  size: 1Gi
+
+service:
+  type: NodePort
+  ports:
+    mongodb: 27017
+  nodePorts:
+    mongodb: 30017
+
+tls:
+  enabled: false

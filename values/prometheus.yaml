@@ -15,7 +15,7 @@ extraScrapeConfigs: |
     metrics_path: /metrics
     static_configs:
       - targets:
-        - kafka-exporter-prometheus-kafka-exporter.default.svc.cluster.local:9308
+        - my-prometheus-kafka-exporter.default.svc.cluster.local:9308
     relabel_configs:
       - source_labels: [__address__]
         target_label: instance
@@ -23,7 +23,7 @@ extraScrapeConfigs: |
     metrics_path: /metrics
     static_configs:
       - targets:
-        - postgres-exporter-prometheus-postgres-exporter.default.svc.cluster.local:80
+        - my-prometheus-postgres-exporter.default.svc.cluster.local:80
     relabel_configs:
       - source_labels: [__address__]
         target_label: instance
@@ -31,7 +31,7 @@ extraScrapeConfigs: |
     metrics_path: /metrics
     static_configs:
       - targets:
-        - redis-exporter-prometheus-redis-exporter.default.svc.cluster.local:9121
+        - my-prometheus-redis-exporter.default.svc.cluster.local:9121
     relabel_configs:
       - source_labels: [__address__]
         target_label: instance

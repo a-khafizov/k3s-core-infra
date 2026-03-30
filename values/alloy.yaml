@@ -1,0 +1,90 @@
+global:
+  image:
+    registry: "docker.io"
+
+alloy:
+  configMap:
+    create: true
+    content: |
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      discovery.relabel "kubernetes_pods" {
+        targets = discovery.kubernetes.pods.targets
+
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+          action        = "replace"
+        }
+
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+          action        = "replace"
+        }
+
+        rule {
+          source_labels = ["__meta_kubernetes_container_name"]
+          target_label  = "container"
+          action        = "replace"
+        }
+
+        rule {
+          source_labels = ["__meta_kubernetes_node_name"]
+          target_label  = "node"
+          action        = "replace"
+        }
+      }
+
+      loki.source.kubernetes "pod_logs" {
+        targets    = discovery.relabel.kubernetes_pods.output
+        forward_to = [loki.process.add_labels.receiver]
+      }
+
+      loki.process "add_labels" {
+        forward_to = [loki.write.default.receiver]
+
+        stage.static_labels {
+          values = {
+            cluster = "k3s",
+            job     = "pods",
+          }
+        }
+      }
+
+      loki.write "default" {
+        endpoint {
+          url = "http://my-loki:3100/loki/api/v1/push"
+        }
+      }
+  
+  mounts:
+    varlog: true
+    dockercontainers: true
+  
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "512Mi"
+
+controller:
+  type: "daemonset"
+  
+  tolerations:
+    - operator: "Exists"
+  
+  nodeSelector: {}
+
+rbac:
+  create: true
+
+serviceMonitor:
+  enabled: false
+
+configReloader:
+  enabled: false

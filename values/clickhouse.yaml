@@ -1,0 +1,17 @@
+clickhouse:
+  replicas: "1"
+  persistentVolumeClaim: 
+    enabled:	true
+    persistentVolumeClaim:  
+      dataPersistentVolume:
+        storage: 10Gi
+  metrics:
+    enabled: false
+    port: 9116
+tabix:
+  enabled:	false
+timezone:	UTC
+
+service:
+  type: NodePort
+  httpNodePort: 30001  # для порта 8123

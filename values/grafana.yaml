@@ -12,12 +12,12 @@ datasources:
     datasources:
       - name: Prometheus
         type: prometheus
-        url: http://prometheus-server.default.svc.cluster.local:80
+        url: http://my-prometheus-server.default.svc.cluster.local:80
         access: proxy
         isDefault: true
       - name: Loki
         type: loki
-        url: http://loki-gateway.default.svc.cluster.local
+        url: http://my-loki.default.svc.cluster.local:3100
 
 service:
   type: NodePort
