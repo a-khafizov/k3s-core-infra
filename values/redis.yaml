@@ -7,4 +7,5 @@ master:
     size: 4Gi
   service:
     type: NodePort
-    nodePort: 30379
+    nodePorts:
+      redis: "30379"

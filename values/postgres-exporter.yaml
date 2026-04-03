@@ -4,7 +4,7 @@ config:
     user: postgres
     password: postgres
     port: '5432'
-    database: appdb
+    database: edi-processor
   postgresExporter: |
     auth_modules:
       first:

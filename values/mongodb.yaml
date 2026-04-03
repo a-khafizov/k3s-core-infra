@@ -9,13 +9,8 @@ auth:
   enabled: true
   rootUser: root
   rootPassword: "root"
-  
-  usernames:
-    - testuser
   databases:
-    - edidb
-  passwords:
-    - testpass
+    - edi-processor
 
 # Предустановленный размер ресурсов (nano, micro, small, medium, large, xlarge, 2xlarge)
 resourcesPreset: "micro"
